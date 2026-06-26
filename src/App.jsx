@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 import Chat from "./components/Chat";
+import VideoCall from "./VideoCall";
 
 import Header from "./Header";
 import Footer from "./Footer";
@@ -16,8 +18,6 @@ import "./style.css";
 
 export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
-
-  // shared favorites state
   const [favorites, setFavorites] = useState([]);
 
   const allOffers = [
@@ -29,19 +29,15 @@ export default function App() {
     <Router>
       <div className="app-wrapper">
 
-        <Header
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          favorites={favorites}
-        />
+        <Header searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
 
         <Routes>
           <Route path="/" element={<Home searchTerm={searchTerm} />} />
           <Route path="/discounts" element={<Discounts searchTerm={searchTerm} />} />
           <Route path="/services" element={<Services />} />
           <Route path="/about" element={<About />} />
+          <Route path="/video-call" element={<VideoCall />} />
 
-          {/* LOXAVAZAN */}
           <Route
             path="/loxavazan"
             element={
@@ -53,7 +49,6 @@ export default function App() {
             }
           />
 
-          {/* FAVORITES PAGE */}
           <Route
             path="/favorites"
             element={
@@ -65,28 +60,11 @@ export default function App() {
           />
         </Routes>
 
-        {/* CTA */}
-        <section className="cta-section">
-          <div className="cta-overlay">
-            <div className="cta-container">
-              <h2>ՏԵՂԱԴՐԵԼ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆ</h2>
-
-              <form className="cta-form" onSubmit={(e) => e.preventDefault()}>
-                <input type="text" placeholder="Անուն Ազգանուն" required />
-                <input type="tel" placeholder="Հեռախոսահամար" required />
-                <input type="email" placeholder="Էլ. հասցե" required />
-                <button type="submit" className="btn-submit">
-                  Ուղարկել
-                </button>
-              </form>
-            </div>
-          </div>
-        </section>
-
         <Footer />
 
-        {/* FLOATING CONTACT */}
+        {/* FLOATING BUTTONS */}
         <div className="sticky-contact-widget">
+
           <button className="widget-btn">
             <i className="fa-solid fa-phone"></i>
           </button>
@@ -95,13 +73,17 @@ export default function App() {
             <i className="fa-regular fa-envelope"></i>
           </button>
 
-          {/* ❤️ FAVORITES */}
-          <a href="/favorites" className="widget-btn">
+          {/* ❤️ FIXED FAVORITES BUTTON (NO useNavigate) */}
+          <button
+            className="widget-btn"
+            onClick={() => window.location.href = "/favorites"}
+          >
             <i className="fa-solid fa-heart"></i>
-          </a>
+          </button>
+
         </div>
 
-            <Chat />
+        <Chat />
 
       </div>
     </Router>

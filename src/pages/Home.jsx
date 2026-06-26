@@ -44,20 +44,18 @@ export default function Home({ searchTerm = "" }) {
     );
   });
 
-  const categories = [
-    { id: "amaranoc", label: "🏠 Ամարանոցներ" },
-    { id: "frame", label: "🏕 Frame houses" },
-    { id: "tnakner", label: "🏡 Տնակներ" },
-    { id: "pool", label: "🏊 Լողավազան" },
-    { id: "quiet", label: "🔇 Աղմուկից հեռու" },
-    { id: "view", label: "🌄 Շքեղ տեսարան" },
-    { id: "popular", label: "🔥 Պահանջված" },
-    { id: "popular", label: "🌊 Լճի ափին" },
-    { id: "popular", label: "🏞 Գետի ափին" },
-    { id: "popular", label: "⛺ Տաղավար" },
-
-  ];
-
+const categories = [
+  { id: "amaranoc", label: "🏠 Ամարանոցներ" },
+  { id: "frame", label: "🏕 Frame houses" },
+  { id: "tnakner", label: "🏡 Տնակներ" },
+  { id: "pool", label: "🏊 Լողավազան" },
+  { id: "quiet", label: "🔇 Աղմուկից հեռու" },
+  { id: "view", label: "🌄 Շքեղ տեսարան" },
+  { id: "popular1", label: "🔥 Պահանջված" },
+  { id: "lake", label: "🌊 Լճի ափին" },
+  { id: "river", label: "🏞 Գետի ափին" },
+  { id: "gazebo", label: "⛺ Տաղավար" },
+];
   return (
     <div className="main-layout container" style={{ marginTop: "20px" }}>
 

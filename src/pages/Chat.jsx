@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Chat() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("chat")) || [];
@@ -38,16 +40,30 @@ export default function Chat() {
         zIndex: 9999,
       }}
     >
+      {/* HEADER */}
       <div style={{ background: "#ff7e42", color: "white", padding: "10px" }}>
         💬 Chat
       </div>
 
+      {/* ACTION BUTTONS */}
+      <div style={{ display: "flex", gap: 5, padding: 10 }}>
+        <button onClick={() => navigate("/video-call")}>
+          📹 Video Call
+        </button>
+
+        <button onClick={() => alert("Voice call coming soon")}>
+          📞 Call
+        </button>
+      </div>
+
+      {/* MESSAGES */}
       <div style={{ height: "250px", overflowY: "auto", padding: "10px" }}>
         {messages.map((msg) => (
           <div key={msg.id}>{msg.text}</div>
         ))}
       </div>
 
+      {/* INPUT */}
       <div style={{ display: "flex" }}>
         <input
           value={text}

@@ -15,28 +15,30 @@ export default function Chat() {
 
   // 📌 email -> name
   const getNameFromEmail = (email) => {
+    if (!email) return "User";
+
     const raw = email.split("@")[0];
     const clean = raw.replace(/[0-9]/g, "");
     const first = clean.split(/[._-]/)[0];
 
-    return first.charAt(0).toUpperCase() + first.slice(1);
+    return first ? first.charAt(0).toUpperCase() + first.slice(1) : "User";
   };
 
   const sendMessage = () => {
-    if (!text.trim() || !email.trim()) return;
+    if (!text.trim()) return;
 
     const newMsg = {
-      id: Date.now(),
+      id: crypto.randomUUID(),
       name: getNameFromEmail(email),
       text,
     };
 
-    setMessages([...messages, newMsg]);
+    setMessages((prev) => [...prev, newMsg]);
     setText("");
   };
 
   const deleteMessage = (id) => {
-    setMessages(messages.filter((msg) => msg.id !== id));
+    setMessages((prev) => prev.filter((msg) => msg.id !== id));
   };
 
   const handleKeyPress = (e) => {
@@ -46,11 +48,11 @@ export default function Chat() {
   return (
     <div style={{ maxWidth: 420, margin: "20px auto", fontFamily: "Arial" }}>
 
-      {/* EMAIL DISPLAY */}
+      {/* EMAIL */}
       <input
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="կամ գրիր email..."
+        placeholder="գրիր email..."
         style={{
           width: "100%",
           padding: 10,
@@ -60,10 +62,43 @@ export default function Chat() {
         }}
       />
 
-      {/* CHAT */}
+      {/* CALL BUTTONS */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <button
+          onClick={() => window.open("/video-call", "_blank")}
+          style={{
+            flex: 1,
+            padding: 10,
+            background: "#ff7e42",
+            color: "white",
+            border: "none",
+            borderRadius: 8,
+            cursor: "pointer",
+          }}
+        >
+          📹 Video Call
+        </button>
+
+        <button
+          onClick={() => alert("📞 Voice call demo (WebRTC պետք է)")}
+          style={{
+            flex: 1,
+            padding: 10,
+            background: "#4caf50",
+            color: "white",
+            border: "none",
+            borderRadius: 8,
+            cursor: "pointer",
+          }}
+        >
+          📞 Call
+        </button>
+      </div>
+
+      {/* CHAT BOX */}
       <div
         style={{
-          height: 350,
+          height: 300,
           overflowY: "auto",
           padding: 10,
           border: "1px solid #ccc",
@@ -78,6 +113,7 @@ export default function Chat() {
             style={{
               display: "flex",
               justifyContent: "space-between",
+              alignItems: "center",
               background: "#e8f1ff",
               padding: 8,
               marginBottom: 6,
@@ -95,6 +131,7 @@ export default function Chat() {
                 color: "white",
                 border: "none",
                 borderRadius: 6,
+                cursor: "pointer",
               }}
             >
               ❌
@@ -109,7 +146,7 @@ export default function Chat() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyPress}
-          placeholder="Գրիր հաղորդագրություն..."
+          placeholder="գրիր հաղորդագրություն..."
           style={{
             flex: 1,
             padding: 10,
@@ -126,9 +163,10 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
+            cursor: "pointer",
           }}
         >
-          Ուղարկել
+          ➤
         </button>
       </div>
     </div>
