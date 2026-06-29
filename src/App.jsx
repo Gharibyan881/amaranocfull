@@ -62,7 +62,6 @@ export default function App() {
 
         <Footer />
 
-        {/* FLOATING BUTTONS */}
         <div className="sticky-contact-widget">
 
           <button className="widget-btn">
@@ -73,7 +72,6 @@ export default function App() {
             <i className="fa-regular fa-envelope"></i>
           </button>
 
-          {/* ❤️ FIXED FAVORITES BUTTON (NO useNavigate) */}
           <button
             className="widget-btn"
             onClick={() => window.location.href = "/favorites"}

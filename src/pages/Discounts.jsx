@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
 
 export default function Discounts() {
-  // Պահում ենք ընտրված գինը նվեր քարտի համար
   const [selectedPrice, setSelectedPrice] = useState('50,000 ֏');
 
   const giftCardPrices = ['50,000 ֏', '60,000 ֏', '70,000 ֏', '80,000 ֏', '90,000 ֏', '100,000 ֏'];
 
-  // Քո սիրուն եռանկյունաձև տնակի իրական նկարը բաններների ֆոնի համար
   const cottageBgImage = "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&auto=format&fit=crop";
 
   return (
     <main className="content-area container" style={{ marginTop: '40px', padding: '0 20px', minHeight: '80vh', fontFamily: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
       
-      {/* 1. ՎԵՐՆԱԳԻՐ՝ ՀԱՏՈՒԿ ԶԵՂՉԵՐ */}
       <h2 className="section-title" style={{ 
         textAlign: 'center', 
         marginBottom: '45px', 
@@ -25,10 +22,8 @@ export default function Discounts() {
         ՀԱՏՈՒԿ ԶԵՂՉԵՐ
       </h2>
       
-      {/* 3 Զեղչի Բաններների Ցանց */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '25px', marginBottom: '70px' }}>
         
-        {/* -15% Բաններ */}
         <div style={{ position: 'relative', borderRadius: '24px', overflow: 'hidden', height: '280px', boxShadow: '0 10px 25px rgba(0,0,0,0.08)' }}>
           <img src={cottageBgImage} alt="15% Զեղչ" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.55)', padding: '25px', color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -40,7 +35,6 @@ export default function Discounts() {
           </div>
         </div>
 
-        {/* -10% Բաններ */}
         <div style={{ position: 'relative', borderRadius: '24px', overflow: 'hidden', height: '280px', boxShadow: '0 10px 25px rgba(0,0,0,0.08)' }}>
           <img src={cottageBgImage} alt="10% Զեղչ" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.55)', padding: '25px', color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -52,7 +46,6 @@ export default function Discounts() {
           </div>
         </div>
 
-        {/* -5% Բաններ */}
         <div style={{ position: 'relative', borderRadius: '24px', overflow: 'hidden', height: '280px', boxShadow: '0 10px 25px rgba(0,0,0,0.08)' }}>
           <img src={cottageBgImage} alt="5% Զեղչ" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.55)', padding: '25px', color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -66,11 +59,10 @@ export default function Discounts() {
       </div>
 
 
-      {/* 2. ՆՎԵՐ ՔԱՐՏԻ ՄԵԾ ԲԼՈԿ (Մուգ կապույտ ֆոնով՝ ինչպես քո դիզայնում է) */}
       <div style={{ 
         display: 'grid', 
         gridTemplateColumns: '1.1fr 0.9fr', 
-        backgroundColor: '#1e2530', // Քո սիրած մուգ Navy ֆոնը
+        backgroundColor: '#1e2530',
         padding: '45px 50px', 
         borderRadius: '24px', 
         marginBottom: '60px', 
@@ -79,7 +71,6 @@ export default function Discounts() {
         boxShadow: '0 20px 40px rgba(0,0,0,0.15)'
       }}>
         
-        {/* Ձախ մաս՝ Տեքստեր */}
         <div style={{ color: '#ffffff' }}>
           <h2 style={{ fontSize: '34px', fontWeight: '800', margin: '0 0 6px 0', color: '#ff7e42', letterSpacing: '0.5px' }}>
             ՊԱՏՎԻՐԻ՛Ր ՆՎԵՐ ՔԱՐՏ
@@ -92,7 +83,6 @@ export default function Discounts() {
           </p>
         </div>
         
-        {/* Աջ մաս՝ Գրադիենտով Նարնջագույն Նվեր Քարտը */}
         <div style={{ 
           background: 'linear-gradient(135deg, #ff9460 0%, #ff6219 100%)', 
           padding: '40px 30px', 
@@ -105,7 +95,6 @@ export default function Discounts() {
             AMARANOC.AM
           </h3>
           
-          {/* 6 Գնային Կոճակների Ցանց */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '30px' }}>
             {giftCardPrices.map((price, idx) => {
               const isSelected = selectedPrice === price;
@@ -137,7 +126,6 @@ export default function Discounts() {
             })}
           </div>
           
-          {/* Պատվիրել Կոճակ */}
           <button style={{ 
             backgroundColor: '#ffffff', 
             color: '#ff6219', 

@@ -70,7 +70,6 @@ const categories = [
 
       <main className="content-area">
 
-        {/* CATEGORIES */}
         <div
           style={{
             display: "flex",
@@ -104,7 +103,6 @@ const categories = [
           ))}
         </div>
 
-        {/* TITLE */}
         <h2
           style={{
             textAlign: "center",
@@ -117,7 +115,6 @@ const categories = [
           ԹԵԺ ԱՌԱՋԱՐԿՆԵՐ
         </h2>
 
-        {/* CONTENT */}
         {activeCategory === "frame" ? (
           <FrameHouses />
         ) : activeCategory === "tnakner" ? (

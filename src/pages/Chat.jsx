@@ -40,12 +40,12 @@ export default function Chat() {
         zIndex: 9999,
       }}
     >
-      {/* HEADER */}
+     
       <div style={{ background: "#ff7e42", color: "white", padding: "10px" }}>
         💬 Chat
       </div>
 
-      {/* ACTION BUTTONS */}
+     
       <div style={{ display: "flex", gap: 5, padding: 10 }}>
         <button onClick={() => navigate("/video-call")}>
           📹 Video Call
@@ -56,14 +56,13 @@ export default function Chat() {
         </button>
       </div>
 
-      {/* MESSAGES */}
+      
       <div style={{ height: "250px", overflowY: "auto", padding: "10px" }}>
         {messages.map((msg) => (
           <div key={msg.id}>{msg.text}</div>
         ))}
       </div>
 
-      {/* INPUT */}
       <div style={{ display: "flex" }}>
         <input
           value={text}

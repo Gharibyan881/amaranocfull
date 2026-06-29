@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Card from "../Card";
 
 export default function Favorites() {
   const [favorites, setFavorites] = useState([]);
@@ -23,9 +22,7 @@ export default function Favorites() {
             gap: "20px",
           }}
         >
-          {favorites.map((item) => (
-            <Card key={item.id} {...item} />
-          ))}
+        
         </div>
       )}
     </div>

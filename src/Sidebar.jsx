@@ -48,7 +48,6 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* PRICE */}
       <div className="filter-group">
         <h3>Արժեք (֏)</h3>
         <div className="price-inputs">
@@ -72,7 +71,6 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* CAPACITY */}
       <div className="filter-group">
         <h3>Մարդկանց քանակ</h3>
         <div className="quantity-selector">
@@ -84,7 +82,6 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* GUESTS */}
       <div className="filter-group">
         <h3>Հյուրերի քանակ</h3>
         <input
@@ -95,7 +92,6 @@ export default function Sidebar({
         />
       </div>
 
-      {/* BEDROOMS */}
       <div className="filter-group">
         <h3>Ննջասենյակներ</h3>
         <input
@@ -106,7 +102,6 @@ export default function Sidebar({
         />
       </div>
 
-      {/* SORT */}
       <div className="filter-group">
         <h3>Դասավորում</h3>
         <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -116,7 +111,6 @@ export default function Sidebar({
         </select>
       </div>
 
-      {/* RATING */}
       <div className="filter-group">
         <h3>Վարկանիշ</h3>
         <select
@@ -130,7 +124,6 @@ export default function Sidebar({
         </select>
       </div>
 
-      {/* LANGUAGE */}
       <div className="filter-group">
         <h3>Լեզու</h3>
         <select>
@@ -141,13 +134,11 @@ export default function Sidebar({
         </select>
       </div>
 
-      {/* DATE */}
       <div className="filter-group">
         <h3>Ամսաթիվ</h3>
         <input type="date" />
       </div>
 
-      {/* PARKING */}
       <div className="filter-group">
         <label>
           <input type="checkbox" />
@@ -155,7 +146,6 @@ export default function Sidebar({
         </label>
       </div>
 
-      {/* RESET */}
       <button className="reset-btn" onClick={resetFilters}>
         Վերականգնել ֆիլտրերը
       </button>

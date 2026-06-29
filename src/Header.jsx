@@ -7,11 +7,11 @@ export default function Header({ searchTerm, setSearchTerm }) {
       <div className="header-container container">
         <div className="logo">
 <Link to="/" className="flex items-center">
-  <img
-    src="https://amaranoc.am/images/logo.svg"
-    alt="Amaranoc"
-    className="h-10 md:h-12 object-contain"
-  />
+<img
+  src="https://amaranoc.am/images/logo.svg"
+  alt="Amaranoc"
+  width={200}
+/>
 </Link>
         </div>
         
@@ -31,7 +31,7 @@ export default function Header({ searchTerm, setSearchTerm }) {
           />
           <i className="fa-solid fa-magnifying-glass search-icon"></i>
         </div>
-        <Link to="/favorites">❤️ Սիրվածներ</Link>
+        <Link to="/favorites">❤️</Link>
       </div>
     </header>
   );

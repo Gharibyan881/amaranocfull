@@ -13,7 +13,7 @@ export default function Chat() {
     localStorage.setItem("messages", JSON.stringify(messages));
   }, [messages]);
 
-  // 📌 email -> name
+
   const getNameFromEmail = (email) => {
     if (!email) return "User";
 
@@ -48,7 +48,7 @@ export default function Chat() {
   return (
     <div style={{ maxWidth: 420, margin: "20px auto", fontFamily: "Arial" }}>
 
-      {/* EMAIL */}
+
       <input
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -62,7 +62,6 @@ export default function Chat() {
         }}
       />
 
-      {/* CALL BUTTONS */}
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         <button
           onClick={() => window.open("/video-call", "_blank")}
@@ -95,7 +94,7 @@ export default function Chat() {
         </button>
       </div>
 
-      {/* CHAT BOX */}
+     
       <div
         style={{
           height: 300,
@@ -140,7 +139,7 @@ export default function Chat() {
         ))}
       </div>
 
-      {/* INPUT */}
+    
       <div style={{ display: "flex", gap: 5 }}>
         <input
           value={text}

@@ -10,14 +10,12 @@ export default function Card({
 }) {
   const [isFavorite, setIsFavorite] = useState(false);
 
-  // ստուգում ենք արդեն saved ա թե չէ
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("favorites")) || [];
     const exists = saved.some((item) => item.id === id);
     setIsFavorite(exists);
   }, [id]);
 
-  // toggle favorite
   const toggleFavorite = () => {
     let saved = JSON.parse(localStorage.getItem("favorites")) || [];
 
@@ -34,11 +32,9 @@ export default function Card({
   return (
     <div className="listing-card">
       
-      {/* IMAGE */}
       <div className="card-image" style={{ position: "relative" }}>
         <img src={image} alt={location} />
 
-        {/* ❤️ HEART BUTTON */}
         <button
           onClick={toggleFavorite}
           style={{
@@ -63,7 +59,6 @@ export default function Card({
         </button>
       </div>
 
-      {/* INFO */}
       <div className="card-info">
         <div className="card-meta">
           <span className="location">
