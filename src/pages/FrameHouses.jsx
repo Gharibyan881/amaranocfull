@@ -57,7 +57,7 @@ export default function FrameHouses() {
       price: "45,000",
       img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop",
       stars: 5
-    }
+    },
   ];
 
   return (

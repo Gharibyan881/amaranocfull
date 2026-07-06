@@ -13,8 +13,8 @@ export default function Tnakner() {
     {
       id: 2,
       location: "Բջնի",
-      guests: 6,
-      price: "45,000",
+      guests: 35,
+      price: "80,000",
       img: "https://amaranoc.am/_next/image?url=https%3A%2F%2Fapi.amaranoc.am%2Fcompressed_images%2Fcompressed_1720431645306--0.9258848613459756image.webp&w=1920&q=75",
       stars: null
     },

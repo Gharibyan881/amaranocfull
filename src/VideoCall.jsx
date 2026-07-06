@@ -65,7 +65,6 @@ export default function VideoCall() {
         />
       </div>
 
-      <p>⚠ Սա demo WebRTC է (2 tabs պետք է բացես)</p>
     </div>
   );
 }

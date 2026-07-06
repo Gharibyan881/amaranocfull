@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function Chat() {
   const [messages, setMessages] = useState(() => {
@@ -9,18 +9,18 @@ export default function Chat() {
   const [email, setEmail] = useState("");
   const [text, setText] = useState("");
 
+  const mediaRecorderRef = useRef(null);
+  const chunksRef = useRef([]);
+
   useEffect(() => {
     localStorage.setItem("messages", JSON.stringify(messages));
   }, [messages]);
 
-
   const getNameFromEmail = (email) => {
     if (!email) return "User";
-
     const raw = email.split("@")[0];
     const clean = raw.replace(/[0-9]/g, "");
     const first = clean.split(/[._-]/)[0];
-
     return first ? first.charAt(0).toUpperCase() + first.slice(1) : "User";
   };
 
@@ -29,6 +29,7 @@ export default function Chat() {
 
     const newMsg = {
       id: crypto.randomUUID(),
+      type: "text",
       name: getNameFromEmail(email),
       text,
     };
@@ -41,14 +42,65 @@ export default function Chat() {
     setMessages((prev) => prev.filter((msg) => msg.id !== id));
   };
 
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+
+      chunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          chunksRef.current.push(e.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+
+        stream.getTracks().forEach((track) => track.stop());
+
+        const newMsg = {
+          id: crypto.randomUUID(),
+          type: "audio",
+          name: getNameFromEmail(email),
+          url,
+        };
+
+        setMessages((prev) => [...prev, newMsg]);
+      };
+
+      mediaRecorder.start();
+    } catch (err) {
+      console.error("Mic error:", err);
+      alert("Microphone access denied ❌");
+    }
+  };
+
+  const stopRecording = () => {
+    mediaRecorderRef.current?.stop();
+  };
+
   const handleKeyPress = (e) => {
     if (e.key === "Enter") sendMessage();
   };
 
   return (
-    <div style={{ maxWidth: 420, margin: "20px auto", fontFamily: "Arial" }}>
-
-
+    <div
+      style={{
+        maxWidth: 420,
+        margin: "20px auto",
+        fontFamily: "Arial",
+        border: "1px solid #ddd",
+        borderRadius: 12,
+        padding: 12,
+        background: "#fff",
+      }}
+    >
+      {/* EMAIL */}
       <input
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -62,6 +114,7 @@ export default function Chat() {
         }}
       />
 
+      {/* ACTIONS */}
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         <button
           onClick={() => window.open("/video-call", "_blank")}
@@ -72,14 +125,12 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
-            cursor: "pointer",
           }}
         >
-          📹 Video Call
+          📹 Video
         </button>
 
         <button
-          onClick={() => alert("📞 Voice call demo (WebRTC պետք է)")}
           style={{
             flex: 1,
             padding: 10,
@@ -87,14 +138,30 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
-            cursor: "pointer",
           }}
         >
           📞 Call
         </button>
+
+        <button
+          onMouseDown={startRecording}
+          onMouseUp={stopRecording}
+          onTouchStart={startRecording}
+          onTouchEnd={stopRecording}
+          style={{
+            width: 60,
+            background: "#e53935",
+            color: "white",
+            border: "none",
+            borderRadius: 8,
+            fontSize: 18,
+          }}
+        >
+          🎙️
+        </button>
       </div>
 
-     
+      {/* MESSAGES */}
       <div
         style={{
           height: 300,
@@ -111,18 +178,25 @@ export default function Chat() {
             key={msg.id}
             style={{
               display: "flex",
-              justifyContent: "space-between",
               alignItems: "center",
-              background: "#e8f1ff",
+              gap: 8,
+              background: msg.type === "audio" ? "#fff3e0" : "#e8f1ff",
               padding: 8,
               marginBottom: 6,
               borderRadius: 8,
             }}
           >
-            <span>
-              <b>{msg.name}:</b> {msg.text}
-            </span>
+            {/* CONTENT */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <b>{msg.name}:</b>{" "}
+              {msg.type === "text" ? (
+                msg.text
+              ) : (
+                <audio controls src={msg.url} style={{ width: "100%" }} />
+              )}
+            </div>
 
+            {/* DELETE */}
             <button
               onClick={() => deleteMessage(msg.id)}
               style={{
@@ -130,6 +204,8 @@ export default function Chat() {
                 color: "white",
                 border: "none",
                 borderRadius: 6,
+                padding: "4px 8px",
+                flexShrink: 0,
                 cursor: "pointer",
               }}
             >
@@ -139,7 +215,7 @@ export default function Chat() {
         ))}
       </div>
 
-    
+      {/* INPUT */}
       <div style={{ display: "flex", gap: 5 }}>
         <input
           value={text}
@@ -162,7 +238,6 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
-            cursor: "pointer",
           }}
         >
           ➤
