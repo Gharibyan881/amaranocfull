@@ -13,11 +13,7 @@ export default function Chat() {
   const chunksRef = useRef([]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("messages", JSON.stringify(messages));
-    } catch (err) {
-      console.error(err);
-    }
+    localStorage.setItem("messages", JSON.stringify(messages));
   }, [messages]);
 
   const getNameFromEmail = (email) => {
@@ -32,6 +28,7 @@ export default function Chat() {
       : "User";
   };
 
+
   const sendMessage = () => {
     if (!email.trim()) {
       alert("Գրիր Gmail-ը");
@@ -41,7 +38,7 @@ export default function Chat() {
     if (!text.trim()) return;
 
     const newMsg = {
-      id: crypto.randomUUID(),
+      id: Date.now(),
       type: "text",
       name: getNameFromEmail(email),
       text,
@@ -52,9 +49,13 @@ export default function Chat() {
     setText("");
   };
 
+
   const deleteMessage = (id) => {
-    setMessages((prev) => prev.filter((msg) => msg.id !== id));
+    setMessages((prev) =>
+      prev.filter((msg) => msg.id !== id)
+    );
   };
+
 
   const startRecording = async () => {
     try {
@@ -62,53 +63,66 @@ export default function Chat() {
         audio: true,
       });
 
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
+      const recorder = new MediaRecorder(stream);
 
+      mediaRecorderRef.current = recorder;
       chunksRef.current = [];
 
-      mediaRecorder.ondataavailable = (e) => {
+
+      recorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
           chunksRef.current.push(e.data);
         }
       };
 
-      mediaRecorder.onstop = () => {
+
+      recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, {
           type: "audio/webm",
         });
 
         const url = URL.createObjectURL(blob);
 
-        stream.getTracks().forEach((track) => track.stop());
 
         const newMsg = {
-          id: crypto.randomUUID(),
+          id: Date.now(),
           type: "audio",
           name: getNameFromEmail(email),
           url,
           time: new Date().toLocaleTimeString(),
         };
 
+
         setMessages((prev) => [...prev, newMsg]);
+
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
       };
 
-      mediaRecorder.start();
+
+      recorder.start();
+
     } catch (err) {
-      console.error(err);
+      console.log(err);
       alert("Microphone access denied");
     }
   };
 
+
   const stopRecording = () => {
-    mediaRecorderRef.current?.stop();
+    if (mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+    }
   };
+
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       sendMessage();
     }
   };
+
 
   return (
     <div
@@ -122,53 +136,59 @@ export default function Chat() {
         background: "#fff",
       }}
     >
-      {/* EMAIL */}
+
       <input
         type="email"
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={(e)=>setEmail(e.target.value)}
         placeholder="Գրիր Gmail-ը..."
-        autoComplete="email"
         style={{
-          width: "100%",
-          padding: 10,
-          marginBottom: 10,
-          borderRadius: 8,
-          border: "1px solid #ccc",
-          outline: "none",
+          width:"100%",
+          padding:10,
+          marginBottom:10,
+          borderRadius:8,
+          border:"1px solid #ccc"
         }}
       />
-      {/* ACTIONS */}
-      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+
+
+      <div
+        style={{
+          display:"flex",
+          gap:8,
+          marginBottom:10
+        }}
+      >
+
         <button
-          onClick={() => window.open("/video-call", "_blank")}
+          onClick={() => window.open("/video-call","_blank")}
           style={{
-            flex: 1,
-            padding: 10,
-            background: "#ff7e42",
-            color: "white",
-            border: "none",
-            borderRadius: 8,
-            cursor: "pointer",
+            flex:1,
+            padding:10,
+            background:"#ff7e42",
+            color:"white",
+            border:"none",
+            borderRadius:8
           }}
         >
           📹 Video
         </button>
 
+
         <button
           onClick={() => alert("Call-ը դեռ չի միացվել")}
           style={{
-            flex: 1,
-            padding: 10,
-            background: "#4caf50",
-            color: "white",
-            border: "none",
-            borderRadius: 8,
-            cursor: "pointer",
+            flex:1,
+            padding:10,
+            background:"#4caf50",
+            color:"white",
+            border:"none",
+            borderRadius:8
           }}
         >
           📞 Call
         </button>
+
 
         <button
           onMouseDown={startRecording}
@@ -176,111 +196,138 @@ export default function Chat() {
           onTouchStart={startRecording}
           onTouchEnd={stopRecording}
           style={{
-            width: 60,
-            background: "#e53935",
-            color: "white",
-            border: "none",
-            borderRadius: 8,
-            fontSize: 18,
-            cursor: "pointer",
+            width:60,
+            background:"#e53935",
+            color:"white",
+            border:"none",
+            borderRadius:8,
+            fontSize:18
           }}
         >
           🎙️
         </button>
+
       </div>
 
-      {/* MESSAGES */}
+
+
       <div
         style={{
-          height: 300,
-          overflowY: "auto",
-          padding: 10,
-          border: "1px solid #ccc",
-          borderRadius: 8,
-          marginBottom: 10,
-          background: "#f9f9f9",
+          height:300,
+          overflowY:"auto",
+          padding:10,
+          border:"1px solid #ccc",
+          borderRadius:8,
+          background:"#f9f9f9"
         }}
       >
-        {messages.map((msg) => (
+
+        {messages.map((msg)=>(
+
           <div
             key={msg.id}
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              background: msg.type === "audio" ? "#fff3e0" : "#e8f1ff",
-              padding: 8,
-              marginBottom: 6,
-              borderRadius: 8,
+              display:"flex",
+              alignItems:"center",
+              justifyContent:"space-between",
+              gap:10,
+              background:"#e8f1ff",
+              padding:10,
+              marginBottom:8,
+              borderRadius:8
             }}
           >
-            <div style={{ flex: 1, minWidth: 0 }}>
+
+            <div style={{flex:1}}>
+
               <b>{msg.name}</b>
 
               <div
                 style={{
-                  fontSize: 11,
-                  color: "#777",
-                  marginBottom: 4,
+                  fontSize:11,
+                  color:"#777"
                 }}
               >
                 {msg.time}
               </div>
 
-              {msg.type === "text" ? (
+
+              {
+                msg.type==="text"
+                ?
                 <div>{msg.text}</div>
-              ) : (
-                <audio controls src={msg.url} style={{ width: "100%" }} />
-              )}
+                :
+                <audio controls src={msg.url}/>
+              }
+
+
             </div>
 
+
+
             <button
-              onClick={() => deleteMessage(msg.id)}
+              onClick={()=>deleteMessage(msg.id)}
               style={{
-                background: "red",
-                color: "white",
-                border: "none",
-                borderRadius: 6,
-                padding: "4px 8px",
-                cursor: "pointer",
+                background:"red",
+                color:"white",
+                border:"none",
+                width:35,
+                height:35,
+                borderRadius:"50%",
+                cursor:"pointer",
+                fontSize:18
               }}
             >
               ❌
             </button>
+
+
           </div>
+
         ))}
+
       </div>
 
-      {/* INPUT */}
-      <div style={{ display: "flex", gap: 5 }}>
+
+
+      <div
+        style={{
+          display:"flex",
+          gap:5,
+          marginTop:10
+        }}
+      >
+
         <input
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e)=>setText(e.target.value)}
           onKeyDown={handleKeyPress}
           placeholder="Գրիր հաղորդագրություն..."
           style={{
-            flex: 1,
-            padding: 10,
-            borderRadius: 8,
-            border: "1px solid #ccc",
-            outline: "none",
+            flex:1,
+            padding:10,
+            borderRadius:8,
+            border:"1px solid #ccc"
           }}
         />
+
 
         <button
           onClick={sendMessage}
           style={{
-            padding: "10px 14px",
-            background: "#1976d2",
-            color: "white",
-            border: "none",
-            borderRadius: 8,
-            cursor: "pointer",
+            padding:"10px 14px",
+            background:"#1976d2",
+            color:"white",
+            border:"none",
+            borderRadius:8
           }}
         >
           ➤
         </button>
+
       </div>
+
+
     </div>
   );
 }
