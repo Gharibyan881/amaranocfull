@@ -1,240 +1,219 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut,
+} from "firebase/auth";
+
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  setDoc,
+  doc,
+  getDocs,
+} from "firebase/firestore";
+
+import { auth, provider, db } from "../firebase";
+
 import Sidebar from "../components/Sidebar";
+import ChatWindow from "../components/ChatWindow";
+import Call from "../components/Call";
+import VideoCall from "../components/VideoCall";
 
 export default function Chat() {
-  const [messages, setMessages] = useState(() => {
-    const saved = localStorage.getItem("chat_messages");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [currentUser, setCurrentUser] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [messages, setMessages] = useState([]);
 
-  const [text, setText] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
-  const mediaRecorderRef = useRef(null);
-  const audioChunksRef = useRef([]);
+  const [callingUser, setCallingUser] = useState(null);
+  const [videoCallingUser, setVideoCallingUser] = useState(null);
 
-  useEffect(() => {
-    localStorage.setItem("chat_messages", JSON.stringify(messages));
-  }, [messages]);
-
-  const sendMessage = () => {
-    if (!text.trim()) return;
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        type: "text",
-        text,
-        time: new Date().toLocaleTimeString(),
-      },
-    ]);
-
-    setText("");
-  };
-
-  const deleteMessage = (id) => {
-    setMessages((prev) => prev.filter((m) => m.id !== id));
-  };
-
-  const startRecording = async () => {
+  // Login
+  const login = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
+      const result = await signInWithPopup(auth, provider);
+
+      const user = result.user;
+
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        displayName: user.displayName,
+        email: user.email,
+        photoURL: user.photoURL,
       });
 
-      mediaRecorderRef.current = new MediaRecorder(stream);
-      audioChunksRef.current = [];
-
-      mediaRecorderRef.current.ondataavailable = (e) => {
-        audioChunksRef.current.push(e.data);
-      };
-
-      mediaRecorderRef.current.onstop = () => {
-        const blob = new Blob(audioChunksRef.current, {
-          type: "audio/webm",
-        });
-
-        const url = URL.createObjectURL(blob);
-
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            type: "audio",
-            audioUrl: url,
-            time: new Date().toLocaleTimeString(),
-          },
-        ]);
-      };
-
-      mediaRecorderRef.current.start();
-      setIsRecording(true);
-    } catch {
-      alert("Microphone access denied");
+    } catch (err) {
+      console.log(err);
     }
   };
 
-  const stopRecording = () => {
-    mediaRecorderRef.current.stop();
-    setIsRecording(false);
+  // Logout
+  const logout = async () => {
+    await signOut(auth);
   };
 
+  // Current User
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user || null);
+    });
+
+    return () => unsub();
+  }, []);
+
+  // Users
+  useEffect(() => {
+    const loadUsers = async () => {
+      const snap = await getDocs(collection(db, "users"));
+
+      const arr = [];
+
+      snap.forEach((doc) => {
+        arr.push(doc.data());
+      });
+
+      setUsers(arr);
+    };
+
+    if (currentUser) {
+      loadUsers();
+    }
+  }, [currentUser]);
+
+  // Messages
+  useEffect(() => {
+    const q = query(
+      collection(db, "messages"),
+      orderBy("createdAt", "asc")
+    );
+
+    const unsub = onSnapshot(q, (snapshot) => {
+      const arr = [];
+
+      snapshot.forEach((doc) => {
+        arr.push({
+          id: doc.id,
+          ...doc.data(),
+        });
+      });
+
+      setMessages(arr);
+    });
+
+    return () => unsub();
+  }, []);
+
+  // Send Message
+  const sendMessage = async (user, text) => {
+    if (!text.trim()) return;
+
+    await addDoc(collection(db, "messages"), {
+      senderId: currentUser.uid,
+      receiverId: user.uid,
+      text,
+      time: new Date().toLocaleTimeString(),
+      createdAt: new Date(),
+    });
+  };
+
+  // Call
+  const startCall = (user) => {
+    setCallingUser(user);
+  };
+
+  const endCall = () => {
+    setCallingUser(null);
+  };
+
+  // Video Call
+  const startVideoCall = (user) => {
+    setVideoCallingUser(user);
+  };
+
+  const endVideoCall = () => {
+    setVideoCallingUser(null);
+  };
+    if (!currentUser) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-gray-100">
+        <button
+          onClick={login}
+          className="px-8 py-4 bg-blue-600 text-white rounded-xl text-xl hover:bg-blue-700"
+        >
+          Sign in with Google
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
-      <Sidebar />
+    <>
+      <div className="flex h-screen bg-gray-100">
+        <Sidebar
+          users={users}
+          currentUser={currentUser}
+          selectedUser={selectedUser}
+          setSelectedUser={setSelectedUser}
+        />
 
-      <div style={styles.container}>
-        <div style={styles.header}>
-          <h3>💬 React Chat</h3>
+        <div className="flex flex-col flex-1">
+          {/* Top Bar */}
+          <div className="h-16 bg-white border-b flex items-center justify-between px-6">
+            <div className="flex items-center gap-3">
+              <img
+                src={currentUser.photoURL}
+                alt=""
+                className="w-10 h-10 rounded-full"
+              />
 
-          <div style={styles.actions}>
-            <button style={styles.callBtn}>📞</button>
-            <button style={styles.videoBtn}>📹</button>
-          </div>
-        </div>
+              <div>
+                <h2 className="font-bold">
+                  {currentUser.displayName}
+                </h2>
 
-        <div style={styles.chatBox}>
-          {messages.map((msg) => (
-            <div key={msg.id} style={styles.message}>
-              <div style={styles.msgTop}>
-                <span>{msg.time}</span>
-
-                <button
-                  style={styles.deleteBtn}
-                  onClick={() => deleteMessage(msg.id)}
-                >
-                  ✖
-                </button>
+                <p className="text-xs text-gray-500">
+                  {currentUser.email}
+                </p>
               </div>
-
-              {msg.type === "text" ? (
-                <div>{msg.text}</div>
-              ) : (
-                <audio controls src={msg.audioUrl}></audio>
-              )}
             </div>
-          ))}
-        </div>
 
-        <div style={styles.inputBox}>
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Write message..."
-            style={styles.input}
+            <button
+              onClick={logout}
+              className="px-5 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600"
+            >
+              Logout
+            </button>
+          </div>
+
+          <ChatWindow
+            selectedUser={selectedUser}
+            currentUser={currentUser}
+            messages={messages}
+            sendMessage={sendMessage}
+            startCall={startCall}
+            startVideoCall={startVideoCall}
           />
-
-          <button onClick={sendMessage} style={styles.sendBtn}>
-            ➤
-          </button>
-
-          {!isRecording ? (
-            <button onClick={startRecording} style={styles.micBtn}>
-              🎤
-            </button>
-          ) : (
-            <button onClick={stopRecording} style={styles.stopBtn}>
-              ⏹
-            </button>
-          )}
         </div>
       </div>
-    </div>
+
+      {callingUser && (
+        <Call
+          selectedUser={callingUser}
+          endCall={endCall}
+        />
+      )}
+
+      {videoCallingUser && (
+        <VideoCall
+          selectedUser={videoCallingUser}
+          endVideoCall={endVideoCall}
+        />
+      )}
+    </>
   );
 }
-
-const styles = {
-  container: {
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    borderLeft: "1px solid #ddd",
-  },
-
-  header: {
-    padding: "15px",
-    background: "#4f46e5",
-    color: "#fff",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  actions: {
-    display: "flex",
-    gap: "10px",
-  },
-
-  callBtn: {
-    border: "none",
-    background: "#fff",
-    padding: "8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-
-  videoBtn: {
-    border: "none",
-    background: "#fff",
-    padding: "8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-
-  chatBox: {
-    flex: 1,
-    overflowY: "auto",
-    padding: "15px",
-    background: "#f5f5f5",
-  },
-
-  message: {
-    background: "#fff",
-    padding: "10px",
-    marginBottom: "10px",
-    borderRadius: "8px",
-  },
-
-  msgTop: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "5px",
-    fontSize: "12px",
-  },
-
-  deleteBtn: {
-    border: "none",
-    background: "transparent",
-    cursor: "pointer",
-    color: "red",
-  },
-
-  inputBox: {
-    display: "flex",
-    padding: "10px",
-    gap: "10px",
-    borderTop: "1px solid #ddd",
-  },
-
-  input: {
-    flex: 1,
-    padding: "10px",
-  },
-
-  sendBtn: {
-    padding: "10px",
-  },
-
-  micBtn: {
-    padding: "10px",
-    background: "green",
-    color: "#fff",
-  },
-
-  stopBtn: {
-    padding: "10px",
-    background: "red",
-    color: "#fff",
-  },
-};

@@ -38,10 +38,8 @@ export default function Header({ searchTerm, setSearchTerm }) {
           <i className="fa-solid fa-magnifying-glass search-icon"></i>
         </div>
 
-        {/* RIGHT ACTIONS */}
         <div className="header-actions">
 
-          {/* CHAT BUTTON 💬 */}
           <button
             className="chat-btn"
             onClick={() => navigate("/chat")}

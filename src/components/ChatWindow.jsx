@@ -1,92 +1,100 @@
-import { useState, useEffect, useRef } from "react";
+import { FaPhone, FaVideo } from "react-icons/fa";
 import Message from "./Message";
 import MessageInput from "./MessageInput";
 
-export default function ChatWindow({ user }) {
-  const sendSound = useRef(new Audio("/send.mp3"));
+export default function ChatWindow({
+  selectedUser,
+  messages = [],
+  currentUser,
+  sendMessage,
+  startCall,
+  startVideoCall,
+}) {
+  if (!selectedUser) {
+    return (
+      <div className="flex-1 flex items-center justify-center bg-gray-100">
+        <h2 className="text-2xl font-semibold text-gray-500">
+          Ընտրիր օգտատիրոջը
+        </h2>
+      </div>
+    );
+  }
 
-  const [messages, setMessages] = useState(() => {
-    const saved = localStorage.getItem("messages");
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  useEffect(() => {
-    localStorage.setItem("messages", JSON.stringify(messages));
-  }, [messages]);
-
-  const handleSend = (message) => {
-    const newMessage = {
-      id: crypto.randomUUID(),
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      ...message,
-    };
-
-    setMessages((prev) => [...prev, newMessage]);
-
-    const audio = sendSound.current;
-    audio.currentTime = 0;
-    audio.play().catch(() => {});
-  };
-
-  const deleteMessage = (id) => {
-    setMessages((prev) => prev.filter((msg) => msg.id !== id));
-  };
+  const chatMessages = messages.filter(
+    (msg) =>
+      (msg.senderId === currentUser?.uid &&
+        msg.receiverId === selectedUser?.uid) ||
+      (msg.senderId === selectedUser?.uid &&
+        msg.receiverId === currentUser?.uid)
+  );
 
   return (
-    <div className="flex-1 flex flex-col bg-[#0b1220] text-white h-screen">
+    <div className="flex flex-col flex-1 h-screen bg-gray-100">
 
-      {/* HEADER */}
-      <div className="h-20 bg-[#0f172a] border-b border-blue-500 flex items-center justify-between px-6">
+      {/* Header */}
+      <div className="h-20 bg-white border-b flex items-center justify-between px-6 shadow-sm">
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <img
-            src={user.avatar}
-            alt={user.name}
-            className="w-12 h-12 rounded-full border-2 border-blue-500 object-cover"
+            src={
+              selectedUser.photoURL ||
+              "https://ui-avatars.com/api/?name=User"
+            }
+            alt={selectedUser.displayName}
+            className="w-12 h-12 rounded-full object-cover"
           />
 
           <div>
-            <h2 className="font-semibold text-lg">{user.name}</h2>
+            <h2 className="font-bold text-lg">
+              {selectedUser.displayName}
+            </h2>
 
-            <p className="text-blue-400 text-sm">
-              {user.online ? "🟢 Online" : "⚪ Offline"}
+            <p className="text-green-500 text-sm">
+              🟢 Online
             </p>
           </div>
         </div>
 
-        <div className="flex gap-3">
-          <button className="w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700">
-            📞
+        <div className="flex gap-4">
+          <button
+            onClick={() => startCall(selectedUser)}
+            className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 transition"
+          >
+            <FaPhone />
           </button>
 
-          <button className="w-12 h-12 rounded-full bg-gray-700 hover:bg-gray-600">
-            📹
+          <button
+            onClick={() => startVideoCall(selectedUser)}
+            className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 transition"
+          >
+            <FaVideo />
           </button>
         </div>
+
       </div>
 
-      {/* MESSAGES */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {messages.length === 0 ? (
-          <div className="text-center text-gray-400 mt-20">
-            Start chatting...
-          </div>
-        ) : (
-          messages.map((msg) => (
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-5 space-y-3">
+        {chatMessages.length > 0 ? (
+          chatMessages.map((msg) => (
             <Message
               key={msg.id}
-              msg={msg}
-              onDelete={deleteMessage}
+              message={msg}
+              currentUser={currentUser}
             />
           ))
+        ) : (
+          <div className="text-center text-gray-500 mt-10">
+            Դեռ հաղորդագրություններ չկան
+          </div>
         )}
       </div>
 
-      {/* INPUT */}
-      <MessageInput onSend={handleSend} />
+      {/* Input */}
+      <MessageInput
+        selectedUser={selectedUser}
+        sendMessage={sendMessage}
+      />
     </div>
   );
 }

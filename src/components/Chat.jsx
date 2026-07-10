@@ -13,18 +13,31 @@ export default function Chat() {
   const chunksRef = useRef([]);
 
   useEffect(() => {
-    localStorage.setItem("messages", JSON.stringify(messages));
+    try {
+      localStorage.setItem("messages", JSON.stringify(messages));
+    } catch (err) {
+      console.error(err);
+    }
   }, [messages]);
 
   const getNameFromEmail = (email) => {
     if (!email) return "User";
+
     const raw = email.split("@")[0];
     const clean = raw.replace(/[0-9]/g, "");
     const first = clean.split(/[._-]/)[0];
-    return first ? first.charAt(0).toUpperCase() + first.slice(1) : "User";
+
+    return first
+      ? first.charAt(0).toUpperCase() + first.slice(1)
+      : "User";
   };
 
   const sendMessage = () => {
+    if (!email.trim()) {
+      alert("Գրիր Gmail-ը");
+      return;
+    }
+
     if (!text.trim()) return;
 
     const newMsg = {
@@ -32,6 +45,7 @@ export default function Chat() {
       type: "text",
       name: getNameFromEmail(email),
       text,
+      time: new Date().toLocaleTimeString(),
     };
 
     setMessages((prev) => [...prev, newMsg]);
@@ -44,7 +58,9 @@ export default function Chat() {
 
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
 
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
@@ -52,13 +68,16 @@ export default function Chat() {
       chunksRef.current = [];
 
       mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) {
+        if (e.data.size > 0) {
           chunksRef.current.push(e.data);
         }
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const blob = new Blob(chunksRef.current, {
+          type: "audio/webm",
+        });
+
         const url = URL.createObjectURL(blob);
 
         stream.getTracks().forEach((track) => track.stop());
@@ -68,6 +87,7 @@ export default function Chat() {
           type: "audio",
           name: getNameFromEmail(email),
           url,
+          time: new Date().toLocaleTimeString(),
         };
 
         setMessages((prev) => [...prev, newMsg]);
@@ -75,8 +95,8 @@ export default function Chat() {
 
       mediaRecorder.start();
     } catch (err) {
-      console.error("Mic error:", err);
-      alert("Microphone access denied ❌");
+      console.error(err);
+      alert("Microphone access denied");
     }
   };
 
@@ -85,7 +105,9 @@ export default function Chat() {
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === "Enter") sendMessage();
+    if (e.key === "Enter") {
+      sendMessage();
+    }
   };
 
   return (
@@ -102,18 +124,20 @@ export default function Chat() {
     >
       {/* EMAIL */}
       <input
+        type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="գրիր email..."
+        placeholder="Գրիր Gmail-ը..."
+        autoComplete="email"
         style={{
           width: "100%",
           padding: 10,
           marginBottom: 10,
           borderRadius: 8,
           border: "1px solid #ccc",
+          outline: "none",
         }}
       />
-
       {/* ACTIONS */}
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         <button
@@ -125,12 +149,14 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
+            cursor: "pointer",
           }}
         >
           📹 Video
         </button>
 
         <button
+          onClick={() => alert("Call-ը դեռ չի միացվել")}
           style={{
             flex: 1,
             padding: 10,
@@ -138,6 +164,7 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
+            cursor: "pointer",
           }}
         >
           📞 Call
@@ -155,6 +182,7 @@ export default function Chat() {
             border: "none",
             borderRadius: 8,
             fontSize: 18,
+            cursor: "pointer",
           }}
         >
           🎙️
@@ -186,17 +214,26 @@ export default function Chat() {
               borderRadius: 8,
             }}
           >
-            {/* CONTENT */}
             <div style={{ flex: 1, minWidth: 0 }}>
-              <b>{msg.name}:</b>{" "}
+              <b>{msg.name}</b>
+
+              <div
+                style={{
+                  fontSize: 11,
+                  color: "#777",
+                  marginBottom: 4,
+                }}
+              >
+                {msg.time}
+              </div>
+
               {msg.type === "text" ? (
-                msg.text
+                <div>{msg.text}</div>
               ) : (
                 <audio controls src={msg.url} style={{ width: "100%" }} />
               )}
             </div>
 
-            {/* DELETE */}
             <button
               onClick={() => deleteMessage(msg.id)}
               style={{
@@ -205,7 +242,6 @@ export default function Chat() {
                 border: "none",
                 borderRadius: 6,
                 padding: "4px 8px",
-                flexShrink: 0,
                 cursor: "pointer",
               }}
             >
@@ -221,12 +257,13 @@ export default function Chat() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyPress}
-          placeholder="գրիր հաղորդագրություն..."
+          placeholder="Գրիր հաղորդագրություն..."
           style={{
             flex: 1,
             padding: 10,
             borderRadius: 8,
             border: "1px solid #ccc",
+            outline: "none",
           }}
         />
 
@@ -238,6 +275,7 @@ export default function Chat() {
             color: "white",
             border: "none",
             borderRadius: 8,
+            cursor: "pointer",
           }}
         >
           ➤

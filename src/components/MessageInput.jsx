@@ -1,88 +1,46 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
+import { FaPaperPlane } from "react-icons/fa";
+import VoiceRecorder from "./VoiceRecorder";
 
-export default function MessageInput({ onSend }) {
+export default function MessageInput({
+  selectedUser,
+  sendMessage,
+}) {
   const [text, setText] = useState("");
 
-  const mediaRecorder = useRef(null);
-  const chunks = useRef([]);
-
   const handleSend = () => {
+    if (!selectedUser) return;
     if (!text.trim()) return;
 
-    onSend({
-      type: "text",
-      name: "Samvel",
-      text,
-    });
-
+    sendMessage(selectedUser, text.trim());
     setText("");
   };
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-      });
-
-      mediaRecorder.current = new MediaRecorder(stream);
-      chunks.current = [];
-
-      mediaRecorder.current.ondataavailable = (e) => {
-        chunks.current.push(e.data);
-      };
-
-      mediaRecorder.current.onstop = () => {
-        const blob = new Blob(chunks.current, {
-          type: "audio/webm",
-        });
-
-        const url = URL.createObjectURL(blob);
-
-        onSend({
-          type: "audio",
-          name: "Samvel",
-          url,
-        });
-
-        stream.getTracks().forEach((track) => track.stop());
-      };
-
-      mediaRecorder.current.start();
-    } catch (err) {
-      alert("Թույլ տուր օգտագործել microphone-ը");
-    }
-  };
-
-  const stopRecording = () => {
-    mediaRecorder.current?.stop();
-  };
-
   return (
-    <div className="p-4 border-t bg-[#0f172a] flex items-center gap-3">
+    <div className="bg-white border-t p-4 flex items-center gap-3">
+
+      <VoiceRecorder />
 
       <input
+        type="text"
+        placeholder="Գրեք հաղորդագրություն..."
         value={text}
+        autoFocus
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && handleSend()}
-        placeholder="Type a message..."
-        className="flex-1 bg-[#1e293b] text-white rounded-full px-4 py-3 outline-none"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            handleSend();
+          }
+        }}
+        className="flex-1 border rounded-full px-5 py-3 outline-none focus:ring-2 focus:ring-blue-500"
       />
 
       <button
-        onMouseDown={startRecording}
-        onMouseUp={stopRecording}
-        onTouchStart={startRecording}
-        onTouchEnd={stopRecording}
-        className="w-12 h-12 rounded-full bg-red-500 text-white text-xl"
-      >
-        🎤
-      </button>
-
-      <button
         onClick={handleSend}
-        className="w-12 h-12 rounded-full bg-blue-600 text-white text-xl"
+        disabled={!text.trim()}
+        className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
       >
-        ➤
+        <FaPaperPlane />
       </button>
 
     </div>
