@@ -1,44 +1,23 @@
-import { useEffect, useState } from "react";
-import {
-  FaPhoneSlash,
-  FaMicrophone,
-  FaMicrophoneSlash,
-} from "react-icons/fa";
+import { FaPhoneSlash, FaMicrophone, FaVolumeUp } from "react-icons/fa";
 
-export default function Call({ selectedUser, endCall }) {
-  const [micOn, setMicOn] = useState(true);
-  const [seconds, setSeconds] = useState(0);
-
+export default function Call({
+  selectedUser,
+  endCall,
+}) {
   if (!selectedUser) return null;
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTime = (time) => {
-    const min = String(Math.floor(time / 60)).padStart(2, "0");
-    const sec = String(time % 60).padStart(2, "0");
-    return `${min}:${sec}`;
-  };
-
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-      <div className="bg-white w-[420px] rounded-3xl shadow-2xl p-8 text-center">
+    <div className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center">
+
+      <div className="bg-white w-[420px] rounded-3xl p-8 text-center shadow-2xl">
 
         <img
-          src={
-            selectedUser.photoURL ||
-            "https://ui-avatars.com/api/?name=User"
-          }
-          alt={selectedUser.displayName}
-          className="w-28 h-28 rounded-full object-cover mx-auto border-4 border-blue-500"
+          src={selectedUser.photoURL}
+          alt=""
+          className="w-36 h-36 rounded-full mx-auto border-4 border-green-500"
         />
 
-        <h2 className="text-2xl font-bold mt-5">
+        <h2 className="text-3xl font-bold mt-6">
           {selectedUser.displayName}
         </h2>
 
@@ -46,26 +25,23 @@ export default function Call({ selectedUser, endCall }) {
           📞 Calling...
         </p>
 
-        <p className="text-xl font-semibold mt-3">
-          {formatTime(seconds)}
-        </p>
-
-        <div className="flex justify-center gap-6 mt-8">
+        <div className="flex justify-center gap-6 mt-10">
 
           <button
-            onClick={() => setMicOn(!micOn)}
-            className={`w-14 h-14 rounded-full flex items-center justify-center text-xl transition ${
-              micOn
-                ? "bg-gray-200 hover:bg-gray-300"
-                : "bg-yellow-400 hover:bg-yellow-500"
-            }`}
+            className="w-14 h-14 rounded-full bg-blue-500 text-white flex items-center justify-center"
           >
-            {micOn ? <FaMicrophone /> : <FaMicrophoneSlash />}
+            <FaMicrophone />
+          </button>
+
+          <button
+            className="w-14 h-14 rounded-full bg-green-500 text-white flex items-center justify-center"
+          >
+            <FaVolumeUp />
           </button>
 
           <button
             onClick={endCall}
-            className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center text-xl transition"
+            className="w-16 h-16 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700"
           >
             <FaPhoneSlash />
           </button>
@@ -73,6 +49,7 @@ export default function Call({ selectedUser, endCall }) {
         </div>
 
       </div>
+
     </div>
   );
 }

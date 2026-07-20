@@ -1,45 +1,61 @@
+import { useEffect, useRef } from "react";
 import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
 
 const appID = 971008451;
 
-// ԱՅՍՏԵՂ ՊԵՏՔ Է ԴՆԵՍ ՔՈ SERVER SECRET-Ը
-const serverSecret = "YOUR_SERVER_SECRET";
+export default function VideoCall({
+  selectedUser,
+  currentUser,
+  endVideoCall,
+}) {
+  const meetingRef = useRef(null);
 
-export default function VideoCall() {
-  const myMeeting = async (element) => {
-    const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
-      appID,
-      serverSecret,
-      "room1",
-      Date.now().toString(),
-      "Samvel"
-    );
+  useEffect(() => {
+    if (!meetingRef.current) return;
+
+    const roomID = `room_${selectedUser.uid}`;
+
+    const kitToken =
+      ZegoUIKitPrebuilt.generateKitTokenForTest(
+        appID,
+        "YOUR_SERVER_SECRET",
+        roomID,
+        currentUser.uid,
+        currentUser.displayName
+      );
 
     const zp = ZegoUIKitPrebuilt.create(kitToken);
 
     zp.joinRoom({
-      container: element,
+      container: meetingRef.current,
+
       sharedLinks: [
         {
           name: "Copy Link",
           url: window.location.href,
         },
       ],
+
       scenario: {
         mode: ZegoUIKitPrebuilt.OneONoneCall,
       },
+
       showScreenSharingButton: true,
-      showTextChat: true,
+
+      onLeaveRoom() {
+        endVideoCall();
+      },
     });
-  };
+  }, []);
 
   return (
-    <div
-      ref={myMeeting}
-      style={{
-        width: "100vw",
-        height: "100vh",
-      }}
-    />
+    <div className="fixed inset-0 bg-black z-[9999]">
+
+      <div
+        ref={meetingRef}
+        className="w-full h-full"
+      />
+
+    </div>
   );
 }

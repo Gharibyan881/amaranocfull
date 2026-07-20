@@ -1,47 +1,71 @@
 import { useState } from "react";
-import { FaPaperPlane } from "react-icons/fa";
+import { FaPaperPlane, FaPaperclip, FaSmile } from "react-icons/fa";
 import VoiceRecorder from "./VoiceRecorder";
 
 export default function MessageInput({
   selectedUser,
   sendMessage,
+  sendVoice,
 }) {
   const [text, setText] = useState("");
 
   const handleSend = () => {
-    if (!selectedUser) return;
     if (!text.trim()) return;
 
-    sendMessage(selectedUser, text.trim());
+    sendMessage(selectedUser, text);
     setText("");
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      handleSend();
+    }
+  };
+
   return (
-    <div className="bg-white border-t p-4 flex items-center gap-3">
+    <div className="border-t bg-white p-3">
 
-      <VoiceRecorder />
+      <div className="flex items-center gap-3">
 
-      <input
-        type="text"
-        placeholder="Գրեք հաղորդագրություն..."
-        value={text}
-        autoFocus
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            handleSend();
-          }
-        }}
-        className="flex-1 border rounded-full px-5 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-      />
+        {/* Emoji */}
+        <button className="text-2xl text-gray-500 hover:text-yellow-500">
+          <FaSmile />
+        </button>
 
-      <button
-        onClick={handleSend}
-        disabled={!text.trim()}
-        className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
-      >
-        <FaPaperPlane />
-      </button>
+        {/* File */}
+        <label className="cursor-pointer text-xl text-gray-500 hover:text-blue-500">
+          <FaPaperclip />
+          <input
+            type="file"
+            className="hidden"
+          />
+        </label>
+
+        {/* Message */}
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Գրիր հաղորդագրություն..."
+          className="flex-1 rounded-full border px-5 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+        />
+
+        {/* Voice */}
+        <VoiceRecorder
+          selectedUser={selectedUser}
+          sendVoice={sendVoice}
+        />
+
+        {/* Send */}
+        <button
+          onClick={handleSend}
+          className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition"
+        >
+          <FaPaperPlane />
+        </button>
+
+      </div>
 
     </div>
   );

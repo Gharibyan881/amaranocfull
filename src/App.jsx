@@ -12,7 +12,7 @@ import About from "./pages/About";
 import Loxavazan from "./pages/Loxavazan";
 import Favorites from "./pages/Favorites";
 import Chat from "./pages/Chat";
-
+import ChatPopup from "./components/ChatPopup";
 import "./style.css";
 
 export default function App() {
@@ -35,7 +35,6 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/video-call" element={<VideoCall />} />
 
-        {/* CHAT FIX */}
         <Route path="/chat" element={<Chat />} />
 
         <Route
@@ -59,6 +58,8 @@ export default function App() {
           }
         />
       </Routes>
+
+          <ChatPopup />
 
       <Footer />
     </Router>

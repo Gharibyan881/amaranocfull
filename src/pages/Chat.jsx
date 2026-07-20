@@ -39,7 +39,6 @@ export default function Chat() {
 
 
 
-  // Login
   const login = async () => {
     try {
 
@@ -69,14 +68,10 @@ export default function Chat() {
 
 
 
-  // Logout
   const logout = async () => {
     await signOut(auth);
   };
 
-
-
-  // Current user
   useEffect(() => {
 
     const unsub = onAuthStateChanged(
@@ -92,9 +87,6 @@ export default function Chat() {
   }, []);
 
 
-
-
-  // Users
   useEffect(() => {
 
     const loadUsers = async () => {
@@ -124,11 +116,6 @@ export default function Chat() {
 
   }, [currentUser]);
 
-
-
-
-
-  // Messages
   useEffect(() => {
 
 
@@ -167,12 +154,6 @@ export default function Chat() {
 
   }, []);
 
-
-
-
-
-
-  // Send Message
   const sendMessage = async (user,text)=>{
 
 
@@ -199,14 +180,7 @@ export default function Chat() {
 
 
   };
-
-
-
-
-
-
-  // Delete Message
-  const deleteMessage = async (id)=>{
+    const deleteMessage = async (id)=>{
 
     try{
 
@@ -222,13 +196,6 @@ export default function Chat() {
     }
 
   };
-
-
-
-
-
-
-  // Call
   const startCall = (user)=>{
     setCallingUser(user);
   };
@@ -238,11 +205,6 @@ export default function Chat() {
     setCallingUser(null);
   };
 
-
-
-
-
-  // Video Call
   const startVideoCall = (user)=>{
     setVideoCallingUser(user);
   };
@@ -251,12 +213,6 @@ export default function Chat() {
   const endVideoCall = ()=>{
     setVideoCallingUser(null);
   };
-
-
-
-
-
-
 
   if(!currentUser){
 
@@ -277,12 +233,6 @@ export default function Chat() {
 
   }
 
-
-
-
-
-
-
   return (
 
     <>
@@ -302,37 +252,19 @@ export default function Chat() {
           setSelectedUser={setSelectedUser}
 
         />
-
-
-
-
         <div className="flex flex-col flex-1">
-
-
-
           <div className="h-16 bg-white border-b flex items-center justify-between px-6">
 
-
             <div className="flex items-center gap-3">
-
-
               <img
-
                 src={currentUser.photoURL}
-
                 alt=""
-
                 className="w-10 h-10 rounded-full"
-
               />
-
-
               <div>
-
                 <h2 className="font-bold">
                   {currentUser.displayName}
                 </h2>
-
 
                 <p className="text-xs text-gray-500">
                   {currentUser.email}
@@ -343,90 +275,38 @@ export default function Chat() {
 
 
             </div>
-
-
-
-
             <button
-
               onClick={logout}
-
               className="px-5 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600"
-
             >
-
               Logout
-
             </button>
-
-
-
           </div>
-
-
-
-
-
           <ChatWindow
-
             selectedUser={selectedUser}
-
             currentUser={currentUser}
-
             messages={messages}
-
             sendMessage={sendMessage}
-
             deleteMessage={deleteMessage}
-
             startCall={startCall}
-
             startVideoCall={startVideoCall}
-
           />
-
-
-
         </div>
-
-
-
       </div>
-
-
-
-
-
       {callingUser && (
-
         <Call
-
           selectedUser={callingUser}
-
           endCall={endCall}
-
         />
-
       )}
-
-
-
-
-
       {videoCallingUser && (
-
         <VideoCall
-
           selectedUser={videoCallingUser}
-
           endVideoCall={endVideoCall}
-
         />
 
       )}
-
-
-
+      
     </>
 
   );

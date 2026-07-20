@@ -4,18 +4,27 @@ import MessageInput from "./MessageInput";
 
 export default function ChatWindow({
   selectedUser,
-  messages = [],
   currentUser,
+  messages = [],
   sendMessage,
+  deleteMessage,
   startCall,
   startVideoCall,
 }) {
   if (!selectedUser) {
     return (
       <div className="flex-1 flex items-center justify-center bg-gray-100">
-        <h2 className="text-2xl font-semibold text-gray-500">
-          Ընտրիր օգտատիրոջը
-        </h2>
+        <div className="text-center">
+          <div className="text-7xl mb-4">💬</div>
+
+          <h2 className="text-2xl font-bold text-gray-600">
+            Ընտրիր օգտատիրոջը
+          </h2>
+
+          <p className="text-gray-400 mt-2">
+            Սկսիր նոր զրույց
+          </p>
+        </div>
       </div>
     );
   }
@@ -29,72 +38,99 @@ export default function ChatWindow({
   );
 
   return (
-    <div className="flex flex-col flex-1 h-screen bg-gray-100">
+    <div className="flex flex-col flex-1 h-full bg-gray-100">
 
       {/* Header */}
-      <div className="h-20 bg-white border-b flex items-center justify-between px-6 shadow-sm">
+      <div className="h-20 bg-white border-b px-5 flex items-center justify-between shadow-sm">
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+
           <img
-            src={
-              selectedUser.photoURL ||
-              "https://ui-avatars.com/api/?name=User"
-            }
-            alt={selectedUser.displayName}
+            src={selectedUser.photoURL}
+            alt=""
             className="w-12 h-12 rounded-full object-cover"
           />
 
           <div>
+
             <h2 className="font-bold text-lg">
               {selectedUser.displayName}
             </h2>
 
-            <p className="text-green-500 text-sm">
+            <p className="text-sm text-green-500">
               🟢 Online
             </p>
+
           </div>
+
         </div>
 
-        <div className="flex gap-4">
+        <div className="flex items-center gap-3">
+
           <button
             onClick={() => startCall(selectedUser)}
-            className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 transition"
+            className="w-11 h-11 rounded-full bg-green-500 hover:bg-green-600 text-white flex items-center justify-center transition"
           >
             <FaPhone />
           </button>
 
           <button
             onClick={() => startVideoCall(selectedUser)}
-            className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center hover:bg-blue-600 transition"
+            className="w-11 h-11 rounded-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center transition"
           >
             <FaVideo />
           </button>
+
         </div>
 
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-3">
-        {chatMessages.length > 0 ? (
+      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+
+        {chatMessages.length === 0 ? (
+          <div className="h-full flex items-center justify-center">
+
+            <div className="text-center text-gray-500">
+
+              <img
+                src={selectedUser.photoURL}
+                alt=""
+                className="w-20 h-20 rounded-full mx-auto mb-3"
+              />
+
+              <h3 className="font-bold text-lg">
+                {selectedUser.displayName}
+              </h3>
+
+              <p>Սկսիր առաջին հաղորդագրությունը</p>
+
+            </div>
+
+          </div>
+        ) : (
           chatMessages.map((msg) => (
             <Message
               key={msg.id}
               message={msg}
               currentUser={currentUser}
+              deleteMessage={deleteMessage}
             />
           ))
-        ) : (
-          <div className="text-center text-gray-500 mt-10">
-            Դեռ հաղորդագրություններ չկան
-          </div>
         )}
+
       </div>
 
-      {/* Input */}
-      <MessageInput
-        selectedUser={selectedUser}
-        sendMessage={sendMessage}
-      />
+      {/* Bottom */}
+      <div className="border-t bg-white p-3">
+
+        <MessageInput
+          selectedUser={selectedUser}
+          sendMessage={sendMessage}
+        />
+
+      </div>
+
     </div>
   );
 }
